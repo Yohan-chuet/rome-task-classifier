@@ -34,7 +34,7 @@ MODEL = dict(
     prefix_query="query: ",
 )
 FILE_EMBEDDING = [
-    dict(path=DATA_DIR / "03_tasks" / "taches_generees_10_par_macro.xlsx", column="libelle_competence", sheet=0),
+    dict(path=DATA_DIR / "03_tasks" / "lx_task_70k_pinq_exploded.xlsx", column="extraction", sheet=0),
 ]
 OUTPUT_DIR_EMBEDDING = DATA_DIR / "04_embedding"
 TOP_K = 10           # nombre de macros gardées par tâche
@@ -59,6 +59,7 @@ NUM_CTX = 8192
 THINKING = False      # True = Qwen thinks before answering (better but much slower)
 MIN_GPU_SHARE = 0.95  # below this share of Qwen on the GPU, Ollama runs it partly on the CPU (far too slow)
 CHECK_GPU_EVERY = 100 # tasks between two GPU checks / progress messages
+QWEN_COLUMNS = ["task", "description", "qwen_1", "qwen_2", "qwen_3", "qwen_4", "qwen_5", "not_a_task", "alert"]
 
 # Question asked to Qwen (same as classer_macro/qwen.py, evaluated in Claude_AZ)
 SYSTEM_PROMPT = """You classify a work TASK, extracted from a job posting, into the French ROME skills framework.
@@ -77,3 +78,12 @@ USER_PROMPT = """CANDIDATES
 
 TASK: {task}
 CONTEXT: {context}"""
+
+#//============Data for benchmark step============//
+NO_TRAINING = 0
+LORA = 1
+FINE_TUNING = 2
+
+SEED = 42
+TEST_SIZE = 0.2
+

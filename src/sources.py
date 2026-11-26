@@ -25,13 +25,22 @@ def task_to_embed():
     return _get_task(constant.FILE_EMBEDDING)
     
 # method to save ranking for embedding step
-def save_embedding_results(df):
+def save_embedding_results(df, top_k=constant.TOP_K):
     macros = get_rome_macros().set_index(constant.COLONNES[0])
-    df["macro_1_en"] = df["macro_1"].map(macros["libelle_macro_competence_en"])
-    df["objectif_macro_1"] = df["macro_1"].map(macros["objectif"])
-    df["domaine_macro_1"] = df["macro_1"].map(macros["domaine_competence"])
-    _save_excel(df, constant.OUTPUT_DIR_EMBEDDING)
 
+    new_cols = {}
+    for k in range(1, top_k + 1):
+        col = f"macro_{k}"
+        if col not in df.columns:
+            break
+        new_cols[f"macro_{k}_en"] = df[col].map(macros["libelle_macro_competence_en"])
+        new_cols[f"domaine_macro_{k}"] = df[col].map(macros["domaine_competence"])
+        new_cols[f"enjeu_macro_{k}"] = df[col].map(macros["enjeu_competence"])
+        new_cols[f"objectif_macro_{k}"] = df[col].map(macros["objectif"])
+
+
+    df = pd.concat([df, pd.DataFrame(new_cols, index=df.index)], axis=1)
+    _save_excel(df, constant.OUTPUT_DIR_EMBEDDING)
 
 
 # method to get all tasks for qwen step
@@ -42,8 +51,11 @@ def task_for_qwen():
 def save_qwen_results():
     pass
 
-def save_qwen_checkpoint():
-    pass
+def save_qwen_checkpoint(df):
+    path = constant.CHECKPOINT_DIR / "qwen.csv"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    df.reindex(columns=constant.QWEN_COLUMNS).to_csv(path, mode="a", header=not path.exists(),
+                                            index=False, encoding="utf-8")
 
 
 def _save_excel(df, column):
