@@ -5,19 +5,11 @@ from pathlib import Path
 
 TEST = False
 EXCEL_MAX_ROWS = 1_048_575
-ROOT = Path(__file__).resolve().parent.parent   # src/constant.py -> racine du dépôt
+ROOT = Path(__file__).resolve().parents[2]   # src/utils/constant.py -> racine du dépôt
 DATA_DIR = ROOT / "data"
 MODEL_DIR = ROOT / "model"
 
 REFERENTIEL_ROME = DATA_DIR / "reference" / "rome_competence_v2.xlsx"
-
-#//============Data for filter step============//
-CHUNK_SIZE = 500_000
-MIN_NBR_WORDS = 5
-MIN_TASK_LENGTH = 2
-data_to_filter = [
-    dict(chemin="file_to_filter.xlsx", column="word", description="description"),
-]
 
 #//============Data for extract step============//
 OUTPUT_DIR_EXTRACTED = DATA_DIR / "02_extracted"
@@ -25,6 +17,12 @@ EXTRACTION_KEY = ["word", "label", "char_start", "char_end"]
 FILE_EXTRACT = [
     dict(path=DATA_DIR / "01_raw" / "extractions.xlsx", column="extractions", description="description", sheet=0),
 ]
+
+#//============Data for format step============//
+# entrée : le dernier lancement de l'étape extract trouvé dans OUTPUT_DIR_EXTRACTED (voir sources.tasks_to_format)
+OUTPUT_DIR_FORMATTED = DATA_DIR / "03_tasks"
+MIN_TASK_LENGTH = 5   # caractères
+MIN_NBR_WORDS = 2     # donc pas un mot seul
 
 #//============Data for embedding step============//
 
@@ -78,6 +76,14 @@ USER_PROMPT = """CANDIDATES
 
 TASK: {task}
 CONTEXT: {context}"""
+
+#//============Data for triplets step============//
+FILES_TRIPLETS = [
+    # sortie de Nemotron (__pink/ask_agent_macro.py) : notes 1 / 0.5 / 0 sur le top 3 de l'embedding
+    dict(path=DATA_DIR / "05_qwen" / "70k_offres_llm_NO_exemple.xlsx", sheet="data", column="task"),
+]
+OUTPUT_DIR_TRIPLETS = DATA_DIR / "06_triplets"
+CONTEXT_CHARS = 3000   # taille de la fenêtre de description dans l'ancre (= ce que Nemotron a vu)
 
 #//============Data for benchmark step============//
 NO_TRAINING = 0

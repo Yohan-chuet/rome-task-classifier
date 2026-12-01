@@ -1,7 +1,7 @@
 import time
 
 import pandas as pd
-import src.constant as constant
+import src.utils.constant as constant
 from pathlib import Path
 
 
@@ -11,15 +11,25 @@ def get_rome_macros():
     referentiel = referentiel[constant.COLONNES].reset_index(drop=True)
     return referentiel
 
-# method to get all raw tasks for format task step
-def raw_tasks():
-    pass
-
 def tasks_to_extract():
     return _get_task(constant.FILE_EXTRACT, column_name="extractions")
 
 def save_extracted_task(df):
-    _save_excel(df, constant.OUTPUT_DIR_EXTRACTED) 
+    _save_excel(df, constant.OUTPUT_DIR_EXTRACTED)
+
+# method to get the extracted tasks for format task step
+def tasks_to_format():
+    """Les fichiers du dernier lancement de l'étape extract (même date, part1, part2...)."""
+    files = sorted(Path(constant.OUTPUT_DIR_EXTRACTED).glob("*_part*.xlsx"))
+    if not files:
+        raise FileNotFoundError(f"aucun fichier dans {constant.OUTPUT_DIR_EXTRACTED} : lancer d'abord l'étape extract (-ex)")
+    last_run = files[-1].name.rsplit("_part", 1)[0]
+    files = [f for f in files if f.name.startswith(last_run)]
+    print(f"Fichiers lus : {[f.name for f in files]}")
+    return _get_task([dict(path=f, column="task", sheet=0) for f in files])
+
+def save_formatted_tasks(df):
+    _save_excel(df, constant.OUTPUT_DIR_FORMATTED)
 
 def task_to_embed():
     return _get_task(constant.FILE_EMBEDDING)
@@ -45,17 +55,27 @@ def save_embedding_results(df, top_k=constant.TOP_K):
 
 # method to get all tasks for qwen step
 def task_for_qwen():
-    pass
+    return _get_task(constant.FILES_QWEN)
 
 # method to save results for qwen step
-def save_qwen_results():
-    pass
+def save_qwen_results(df):
+    _save_excel(df, constant.OUTPUT_DIR_QWEN)
 
 def save_qwen_checkpoint(df):
     path = constant.CHECKPOINT_DIR / "qwen.csv"
     path.parent.mkdir(parents=True, exist_ok=True)
     df.reindex(columns=constant.QWEN_COLUMNS).to_csv(path, mode="a", header=not path.exists(),
                                             index=False, encoding="utf-8")
+
+
+# method to get Nemotron ratings for triplets step
+def task_for_triplets():
+    return _get_task(constant.FILES_TRIPLETS)
+
+
+# method to save triplets (anchor, positive, negative) for embedding training
+def save_triplets(df):
+    _save_excel(df, constant.OUTPUT_DIR_TRIPLETS)
 
 
 def _save_excel(df, column):

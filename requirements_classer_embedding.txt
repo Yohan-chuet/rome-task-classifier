@@ -17,4 +17,8 @@ openpyxl==3.1.5                # reading the reference file (pandas default .xls
 xlsxwriter==3.3.1              # fast writing of the output Excel (engine="xlsxwriter")
 pyarrow==25.0.1                # reading / writing the .parquet checkpoint
 requests==2.34.2               
-peft==0.22.0                      
+peft==0.22.0
+pyspellchecker==0.9.1          # format step: dictionaries used to repair cut words
+wordfreq==3.1.1                # format step: word frequencies (rare but real words)
+datasets==5.2.0                # training and benchmark
+tabulate==0.10.0               # benchmark: prints the score table

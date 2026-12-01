@@ -7,8 +7,8 @@ import torch
 
 # Imports de fichiers locaux
 from src.training.embeddings import Model as EmbeddingModel
-import src.constant as constant
-from chunks import load_dicts, flatten
+import src.utils.constant as constant
+from src.evaluation.chunks import load_dicts, flatten
 from tabulate import tabulate
 
 
@@ -64,7 +64,7 @@ class Benchmark:
         return [counts[k] / n for k in ks]
 
 
-RESULTS_DIR = "resultats"
+RESULTS_DIR = constant.ROOT / "resultats"
 
 
 def topk_to_df(results, k=10):
@@ -95,33 +95,20 @@ def nom_fichier(model_name, training=constant.NO_TRAINING):
 
 
 if __name__ == "__main__":
-    dict_train, dict_eval, chunks_train, chunks_eval = load_dicts("../data/dataset_clean_mod.xlsx")
+    dict_train, dict_eval, chunks_train, chunks_eval = load_dicts(constant.DATA_DIR / "reference" / "dataset_clean_mod.xlsx")
     chunks_eval_flat = flatten(chunks_eval)   # aligné avec eval_comp de classify_texts
 
     top_k  = [1, 3, 5, 10]
-    alphas = [1.0, 0.9, 0.6]        # 1.0 = extraction seule (comportement actuel)
+    alphas = [1.0, 0.9, 0.8, 0.7, 0.6, 0.5, 0.4, 0.3, 0.2, 0.1]   # 1.0 = extraction seule, plus bas = plus de description
 
     list_models = [
         {
-            #"model_name": "intfloat/multilingual-e5-large",
-            #"model_name": "nvidia/Nemotron-3-Embed-8B-BF16",
-            "model_name": "./models/model_4_nvidia/Nemotron-3-Embed-8B-BF16_bs64/checkpoint-85",
-            #"model_name": "./models/nvidia_top_score/Nemotron-3-Embed-8B-BF16_bs64/checkpoint-84",
+            "model_name": constant.MODEL["model_name"],   # le meilleur modèle (checkpoint-84)
             "model_type": "embedding",
-            "prefix_document": "passage: ",
-            "prefix_query": "query: ",
+            "prefix_document": constant.MODEL["prefix_document"],
+            "prefix_query": constant.MODEL["prefix_query"],
             "training": constant.NO_TRAINING,
         },
-        #{
-            #"model_name": "intfloat/multilingual-e5-large",
-            #"model_name": "nvidia/Nemotron-3-Embed-8B-BF16",
-            #"model_name": "nvidia/Nemotron-3-Embed-8B-BF16",
-         #   "model_name": "./models/nvidia_top_score/Nemotron-3-Embed-8B-BF16_bs64/checkpoint-84",
-          #  "model_type": "embedding",
-           # "prefix_document": "passage: ",
-            #"prefix_query": "query: ",
-            #"training": constant.NO_TRAINING,
-        #},
     ]
 
     os.makedirs(RESULTS_DIR, exist_ok=True)

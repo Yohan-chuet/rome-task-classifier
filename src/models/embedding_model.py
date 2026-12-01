@@ -1,4 +1,4 @@
-import src.constant as constant
+import src.utils.constant as constant
 from sentence_transformers import SentenceTransformer
 
 

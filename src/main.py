@@ -6,7 +6,8 @@ import argparse
 from src.step.extract_task import Extract
 from src.step.embedding import Embedding
 from src.step.format_task import FormatTask
-from src.step.qwen import Qwen
+from src.step.triplets import Triplets
+from src.step.agent_llm import AgentLLM
 
 # Parameters
 parser = argparse.ArgumentParser(
@@ -16,6 +17,7 @@ parser.add_argument("-ex", "--extract_task", action="store_true", help="use extr
 parser.add_argument("-ft", "--format_task", action="store_true", help="use format task step")
 parser.add_argument("-em", "--embedding", action="store_true", help="use embedding step")
 parser.add_argument("-qw", "--qwen", action="store_true", help="use Qwen step")
+parser.add_argument("-tr", "--triplets", action="store_true", help="use triplets step (training data for the embedding)")
 
 
 def run_steps(steps):
@@ -32,7 +34,9 @@ if __name__ == "__main__":
     if args.embedding:
         steps.append(Embedding())
     if args.qwen:
-        steps.append(Qwen())
+        steps.append(AgentLLM())
+    if args.triplets:
+        steps.append(Triplets())
     run_steps(steps)
 
     

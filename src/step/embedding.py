@@ -1,8 +1,9 @@
 import pandas as pd
 import torch
 
-import src.constant as constant
-import src.sources as sources
+from tqdm import tqdm
+import src.utils.constant as constant
+import src.utils.sources as sources
 from src.models.embedding_model import EmbeddingModel
 from src.step.step import Step
 
@@ -23,7 +24,7 @@ class Embedding(Step):
     def classify(self, tasks):
         """Découpe en blocs pour ne pas saturer la carte, puis assemble."""
         blocks = [self.classify_block(tasks[i:i + constant.BLOC])
-                  for i in range(0, len(tasks), constant.BLOC)]
+                  for i in tqdm(range(0, len(tasks), constant.BLOC), desc="Classifying tasks")]
         return pd.concat(blocks, ignore_index=True)
 
     def classify_block(self, tasks):

@@ -6,14 +6,14 @@ import re
 
 from src.step.step import Step
 from src.models.embedding_model import EmbeddingModel
-import src.constant as constant
-import src.sources as sources
+import src.utils.constant as constant
+import src.utils.sources as sources
 
 
 
-class Qwen(Step):
+class AgentLLM(Step):
     def __init__(self):
-        self.name = "Qwen"
+        self.name = "AgentLLM"
         self.reference = None
 
     def process(self):

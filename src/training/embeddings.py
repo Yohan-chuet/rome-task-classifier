@@ -9,7 +9,7 @@ from datasets import Dataset
 from sentence_transformers.sentence_transformer.evaluation import InformationRetrievalEvaluator
 import numpy as np
 import torch
-import src.constant as constant
+import src.utils.constant as constant
 from peft import LoraConfig
 
 
